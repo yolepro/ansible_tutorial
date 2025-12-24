@@ -1,0 +1,69 @@
+# Video Ansible 04 Running ad-hoc commands
+
+sudo apt update
+sudo apt install ansible
+
+#Create inventory
+cd ansible_tutorial
+nano inventory
+inventory:[
+172.16.250.132
+172.16.250.133
+172.16.250.134
+]
+
+git status
+git add inventory
+git commit -m "inventory added"
+git push origin main
+
+ansible all --key-file ~/.ssh/ansible -i inventory -m ping
+
+nano ansible.cfg
+ansible.cfg:[
+[defaults]
+inventory = inventory
+private_key_file = ~/.ssh/ansible
+]
+
+# Show the default ansible config loaded
+ls /etc/ansible
+
+# Shorten the command line to remove ssh keys and inventory location
+ansible all -m ping
+
+# Show standard commands
+ansible all --list-hosts
+ansible all -m gather_facts
+ansible all -m gather_facts --limit 172.16.250.132
+
+git status # will show ansible.cfg changes
+git commit -m "add ansible.cfg"
+git push origin main
+
+# Video Ansible 05 Running elevated ad-hoc commands
+#need sudo
+ansible all -m apt -a update_cache=true
+
+ansible all -m apt -a update_cache=true --become --ask-become-pass
+ansible all -m apt -a name=vim-nox --become --ask-become-pass 
+
+go to server 1 :
+which vim
+apt search vim-nox
+
+# Do the same for 
+ansible all -m apt -a name=vim-nox --become --ask-become-pass 
+
+go to server 1 :
+cd /var/log/apt
+cat history.log
+
+sudo apt update
+sudo apt dist-upgrade
+
+# Ansible equivalent command of dist-upgrade
+ansible all -m apt -a "name=snapd state=latest" --become --ask-become-pass
+
+ansible all -m apt -a "upgrade=dist" --become --ask-become-pass
+  
